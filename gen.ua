@@ -37,7 +37,7 @@ Empty    ← ⨂&fld "patterns" □"patterns\\empty.png"
 Load     ← ⍜×⁅1 ¬÷3/+↘¯1°⍉◌°img &frab $"patterns/_.png"
 Patterns ← ≡◇Load ⍚(°$"patterns\\_.png") &fld "patterns"
 # Make an image banner-sized
-Resize ← ↙40_20 ⍉∧(⍉▽) ˜÷40_20⊸△₂ ↘¯⟜↘⊸(⊂0 ⌊÷2-⌊÷2 °⊟ △₂)
+Resize ← ⍉∧(⍉▽) ˜÷40_20⊸△₂ ↘¯⟜↘⊸(⊂0 ⌊÷2-⌊÷2 °⊟ △₂) ⍜°⍉↙₃
 # Turn a genome into an image
 Phenotype ← (
   ⤚(× ⊙≡(¤¤) ⌈) ˜∩˜⊏ Patterns Colors°⊟ # Colored Patterns ?
@@ -47,7 +47,7 @@ MutRate    ← 0.15
 LayerCount ← 6 # Number of banner layers
 RandomPop ← (
   ⧻Patterns ⧻Colors gen⊂⊙(+₁LayerCount ⚂)
-  ≡⊟ ≡⊂Empty↘0_1 ∩⌟(⌊×)
+  ≡⊟ ≡⊂Empty↘0_1 ∩⌟(⌊×) # Start with empty
 )
 SwapMutate ← ⍜°⊟(∩⌞⍜⊏⇌ +1⌊×gen2⚂ -1⊸⧻)
 Mutate     ← +⊃(×RandomPop⊸⧻|×¬) <MutRate gen⊙⚂⊸△ ⍥SwapMutate /+<MutRate gen⊙⚂⊂2⊸⧻
@@ -62,13 +62,33 @@ NextGen ← (
   ⊂⟜(Mutate Breed˙∩°⍆)          # Breed and mutate
 )
 
-# Experimental!
-≡(Resize ⍜°⍉↙₃ ≡₀▽3 layout 40) "Minecraft"
-wait⊸≡pool(
-  RandomPop 64
-  300
-  ≡⌟(Phenotype⊢Best) ⊸⍥(⊃⊸NextGen∘)
+# Attempt to generate a banner from an image
+# ? GenerationCount Image
+Generate ← ▽₂5 Phenotype⊢Best ⊸⍥NextGen⊙(RandomPop64 Resize)
+
+# Make a gif that iterates toward an image
+# Gif Target ? GenerationCount Image
+ProgGif ← (
+  ⊙(RandomPop64 Resize)
+  ≡⌟(Phenotype⊢Best) ⊸⊸⍥(⊃⊸NextGen∘)
+  ∩≡₃(▽₂5)
 )
-⊓(≡/≡⊂ ⤸1_0_2|/≡⊂)
-∩≡₃(▽₂5)
-gif20
+
+# Make a gif that iterates toward a word
+# Gif Target ? GenerationCount Image
+WordProgGif ← (
+  # Experimental!
+  ⊙≡(Resize ⍜°⍉↙₃ ≡₀▽3 layout 40)
+  wait⊸≡pool(
+    ⊙(RandomPop 64)
+    ≡⌟(Phenotype⊢Best) ⊸⍥(⊃⊸NextGen∘)
+  )
+  ⊓(≡/≡⊂ ⤸1_0_2|/≡⊂)
+  ∩≡₃(▽₂5)
+)
+
+┌─╴test
+  Generate 200 Resize ◌°img &frab "example.png"
+  gif 20 ProgGif 100 Lena
+  gif 20 WordProgGif 100 "Uiua"
+└─╴
