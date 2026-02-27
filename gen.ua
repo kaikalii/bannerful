@@ -36,13 +36,15 @@ ColorNames ← {
 Empty    ← ⨂&fld "patterns" □"patterns\\empty.png"
 Load     ← ⍜×⁅1 ¬÷3/+↘¯1°⍉◌°img &frab $"patterns/_.png"
 Patterns ← ≡◇Load ⍚(°$"patterns\\_.png") &fld "patterns"
-Resize   ← ↙40_20 ⍉∧(⍉▽) ˜÷40_20⊸△₂ ↘¯⟜↘⊸(⊂0 ⌊÷2-⌊÷2 °⊟ △₂)
-Make ← (
+# Make an image banner-sized
+Resize ← ↙40_20 ⍉∧(⍉▽) ˜÷40_20⊸△₂ ↘¯⟜↘⊸(⊂0 ⌊÷2-⌊÷2 °⊟ △₂)
+# Turn a genome into an image
+Phenotype ← (
   ⤚(× ⊙≡(¤¤) ⌈) ˜∩˜⊏ Patterns Colors°⊟ # Colored Patterns ?
   /+×⊃×⋅(⍜⇌\×¬⬚0↻1)
 )
-MutRate    ← 0.1
-LayerCount ← 6
+MutRate    ← 0.15
+LayerCount ← 6 # Number of banner layers
 RandomPop ← (
   ⧻Patterns ⧻Colors gen⊂⊙(+₁LayerCount ⚂)
   ≡⊟ ≡⊂Empty↘0_1 ∩⌟(⌊×)
@@ -50,28 +52,22 @@ RandomPop ← (
 SwapMutate ← ⍜°⊟(∩⌞⍜⊏⇌ +1⌊×gen2⚂ -1⊸⧻)
 Mutate     ← +⊃(×RandomPop⊸⧻|×¬) <MutRate gen⊙⚂⊸△ ⍥SwapMutate /+<MutRate gen⊙⚂⊂2⊸⧻
 Breed      ← + ˜∩× ⟜¬⁅gen⊙⚂ ⊸△
-Fitness    ← ≡₃(/+♭)⌵⧋- ≡₂Make
+Fitness    ← ≡₃(/+♭)⌵⧋- ≡₂Phenotype
 Grade      ← ⍏Fitness
 Best       ← ⊏⤚(↘¯÷2⊸⧻Grade)
+# Get the next generation
+# ? Population TargetImage
 NextGen ← (
   ⊏⤚(⊂⊃(↘¯+⊙(÷2⊸⧻)|↙¯) 4 Grade) # Keep best and some bad
   ⊂⟜(Mutate Breed˙∩°⍆)          # Breed and mutate
 )
-
-Input ← ⤙▽₂5 Resize ⍜°⍉↙₃
-
-# Input ◌°img &frab "example.png"
-# Input Lena
-# Input ⌝↘¯⟜⌝↘ 150 ×⍜°⍉°⊂⌟ Logo
-# # ≡¤⍥(⊃⊙∘(/↧Fitness) ⊸NextGen)
-# # ⊃(≡₂(▽₂5Make)|Fitness⊢) ⊸Best⊸⍥NextGen
 
 # Experimental!
 ≡(Resize ⍜°⍉↙₃ ≡₀▽3 layout 40) "Minecraft"
 wait⊸≡pool(
   RandomPop 64
   300
-  ≡⌟(Make⊢Best) ⊸⍥(⊃⊸NextGen∘)
+  ≡⌟(Phenotype⊢Best) ⊸⍥(⊃⊸NextGen∘)
 )
 ⊓(≡/≡⊂ ⤸1_0_2|/≡⊂)
 ∩≡₃(▽₂5)
